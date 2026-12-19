@@ -39,3 +39,20 @@ React Frontend -> Controller -> Service -> Repository -> PostgreSQL
 3. **Centralized exceptions:** Services throw domain exceptions (`ResourceNotFoundException`, `BadRequestException`, `UnauthorizedException`). Let `GlobalExceptionHandler` translate them into HTTP status codes (`404`, `400`, `401`).
 4. **JavaBeans for Entities, Records for DTOs:** Use plain Java getters/setters on `@Entity` classes and Java 21 `record`s for DTOs.
 5. **Versioned REST routes:** Prefix all API endpoints with `/api/v1/...` using plural nouns (e.g., `/api/v1/boardings`, `/api/v1/inquiries`).
+
+---
+
+## Frontend Architecture (`frontend/src/`)
+
+The frontend uses **React (Vite)** with **JavaScript (`.jsx`)**, **Tailwind CSS v4**, **React Router**, and **Axios**, organized in a **Role-Based (Layer-Style)** layout that mirrors the Spring Boot backend:
+
+| Folder | Role | Strict Rules |
+| :--- | :--- | :--- |
+| `routes/` | `AppRoutes` & `ProtectedRoute` | Central URL routing and role guards (`SEEKER`, `OWNER`, `ADMIN`). |
+| `pages/` | Full route screens | Organized into `public/`, `auth/`, `seeker/`, `owner/`, `admin/` plus `NotFoundPage` and `UnauthorizedPage`. |
+| `components/` | Reusable UI pieces | `common/` (shared primitives), `layout/` (`MainLayout`, `DashboardLayout`, `Navbar`, `Footer`), and domain subfolders (`boarding/`, `owner/`, `admin/`). |
+| `services/` | API layer | `apiClient.js` (single Axios instance using `VITE_API_URL`, JWT header injection, multipart support, and `ApiError` normalization) + 1 service file per backend resource. **Never call raw `fetch`/`axios` inside components.** |
+| `context/` | Global React state | `authContext.js` + `AuthProvider.jsx` for logged-in user, role, and JWT token. |
+| `hooks/` | Custom reusable hooks | e.g., `useAuth.js`, `useDebounce.js`. |
+| `utils/` | Pure helper functions | `constants.js` (`USER_ROLES`, `LISTING_STATUS`) and `formatters.js` (`formatPrice`, `buildImageUrl`, `buildWhatsAppUrl`). |
+| `assets/` | Static media | Logos, icons, and placeholder images. |
