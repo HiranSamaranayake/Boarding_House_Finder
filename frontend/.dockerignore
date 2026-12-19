@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-ssr/
+.vite/
+.git/
+.gitignore
+.idea/
+.vscode/
+.env
+.env.*
+npm-debug.log*
