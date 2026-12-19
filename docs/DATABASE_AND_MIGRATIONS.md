@@ -34,14 +34,14 @@ Hibernate `ddl-auto=update` is ideal for ORM-driven academic projects, but it ha
 1. **Lock core entities early:** Agree on entity names, column names, and relationships before heavy parallel coding.
 2. **Prefer nullable or default values** when adding new columns mid-project.
 3. **Tag breaking PRs with `[DB RESET]`:** If a Pull Request renames or deletes a column/table, include `[DB RESET]` in the PR title and notify the team chat.
-4. **Reset your dev DB in seconds:**
-   * **Workflow 1 (Full Docker):**
+4. **Reset your dev DB in seconds** *(run Docker commands from the repository root **`Boarding_House_Finder/`**)*:
+   * **Workflow 1 (Full Docker — from `Boarding_House_Finder/`):**
      ```bash
      docker compose --profile full down -v && docker compose --profile full up
      ```
-   * **Workflow 2 (Hybrid Automated):**
+   * **Workflow 2 (Hybrid — from `Boarding_House_Finder/`):**
      ```bash
-     npm run db:reset
+     docker compose down -v && docker compose up -d db
      ```
    * **Workflow 3 (Manual Local PostgreSQL):**
      Drop and recreate the empty `boarding_finder` database in `pgAdmin` or `psql`, then restart Spring Boot.

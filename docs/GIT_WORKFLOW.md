@@ -36,7 +36,7 @@ Clear, regular commits from every group member's own GitHub account are mandator
 
 Before opening a Pull Request into `main`:
 1. Pull the latest `main` into your branch and resolve any conflicts locally.
-2. Run backend tests: `npm run backend:test` (must pass).
+2. Run backend tests inside `Boarding_House_Finder/backend/`: `./mvnw test` (`mvnw.cmd test` on Windows) — or run tests in your IDE (must pass).
 3. Verify the app starts cleanly without errors.
 4. If your PR **renames or deletes** a database column/table, prefix the PR title with **`[DB RESET]`**.
 5. Request a quick review from at least one teammate before merging.
