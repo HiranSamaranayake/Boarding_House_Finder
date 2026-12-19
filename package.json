@@ -1,0 +1,17 @@
+{
+  "name": "boarding-house-finder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Root workflow scripts for Boarding House Finder (Spring Boot + React + PostgreSQL)",
+  "scripts": {
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v && docker compose up -d db",
+    "docker:up": "docker compose --profile full up --build",
+    "docker:down": "docker compose --profile full down",
+    "backend:dev": "node -e \"const { spawn } = require('child_process'); const cmd = process.platform === 'win32' ? 'mvnw.cmd' : './mvnw'; spawn(cmd, ['spring-boot:run'], { cwd: 'backend', stdio: 'inherit', shell: true }).on('exit', c => process.exit(c ?? 0));\"",
+    "backend:test": "node -e \"const { spawn } = require('child_process'); const cmd = process.platform === 'win32' ? 'mvnw.cmd' : './mvnw'; spawn(cmd, ['test'], { cwd: 'backend', stdio: 'inherit', shell: true }).on('exit', c => process.exit(c ?? 0));\"",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "dev": "npm run db:up && npx --yes concurrently -n API,WEB -c blue,green \"npm run backend:dev\" \"npm run frontend:dev\""
+  }
+}
