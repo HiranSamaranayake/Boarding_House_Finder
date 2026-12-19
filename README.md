@@ -9,7 +9,7 @@ Boarding_House_Finder/
 ├── backend/            # Spring Boot 4 REST API (Package-by-Layer, plain Java)
 ├── frontend/           # React + Vite frontend
 ├── docs/               # Architecture, setup workflows, DB & Git guides
-├── docker-compose.yml  # PostgreSQL 16 (default) + full-stack profile (--profile full)
+├── docker-compose.yml  # PostgreSQL 16 + Adminer (default) & full-stack profile (--profile full)
 └── .env.example        # Environment variable template
 ```
 
@@ -21,7 +21,7 @@ Boarding_House_Finder/
    ```
 2. Choose one of the **3 supported development workflows** in [docs/SETUP_WORKFLOWS.md](docs/SETUP_WORKFLOWS.md):
    * **Workflow 1 (Full Docker):** `docker compose --profile full up --build` (from `Boarding_House_Finder/`)
-   * **Workflow 2 (Hybrid — Recommended):** `docker compose up -d db` (from `Boarding_House_Finder/`), then run Spring Boot from `backend/` (or IDE **Run** button) and React from `frontend/` (`npm run dev`)
+   * **Workflow 2 (Hybrid — Recommended):** `docker compose up -d` (starts PostgreSQL + Adminer from `Boarding_House_Finder/`), then run Spring Boot from `backend/` (or IDE **Run** button) and React from `frontend/` (`npm run dev`)
    * **Workflow 3 (Manual / No Docker):** Local PostgreSQL 16 + Spring Boot (`backend/` or IDE **Run**) + React (`frontend/` `npm run dev`)
 
 ## Documentation

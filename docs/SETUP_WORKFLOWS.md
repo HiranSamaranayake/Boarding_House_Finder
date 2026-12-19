@@ -29,14 +29,17 @@ This repository supports **3 development workflows** using the exact same codeba
 
 ---
 
+> **Tip — Using Docker Desktop GUI (Workflows 1 & 2):**
+> Make sure **Docker Desktop** is open before running Docker commands. You only need to run the `docker compose` command **the first time** to create the containers. After that, the `boarding_house_finder` stack appears in **Docker Desktop → Containers**, where you can click **Start (▶)**, **Stop (⏹)**, and view live logs directly from the GUI. Only return to the terminal when rebuilding after dependency changes (`--build`) or wiping the DB (`docker compose down -v`).
+
 ## Workflow 1: Full Docker Mode
 Best for quick onboarding, demo day, or running without installing Java/Node locally.
 
-* From **`Boarding_House_Finder/`** (repo root), start all containers (`db` + `backend` + `frontend`):
+* From **`Boarding_House_Finder/`** (repo root), start all containers (`db` + `adminer` + `backend` + `frontend`):
   ```bash
   docker compose --profile full up --build
   ```
-* From **`Boarding_House_Finder/`**, stop all containers:
+* From **`Boarding_House_Finder/`**, stop all containers (or click **Stop (⏹)** in Docker Desktop):
   ```bash
   docker compose --profile full down
   ```
@@ -45,24 +48,25 @@ Best for quick onboarding, demo day, or running without installing Java/Node loc
 ---
 
 ## Workflow 2: Hybrid Mode (Recommended for Daily Coding)
-Best for full-stack development on **Windows** and **Fedora Linux**—fast Vite hot-reload, native IntelliJ / VS Code breakpoints, separate clean logs for each server, and zero Windows/WSL2 file-sync lag.
+Best for full-stack development—fast Vite hot-reload, native IntelliJ / VS Code breakpoints, separate clean logs for each server, and zero Windows/WSL2 file-sync lag.
 
-1. **Start PostgreSQL** — from **`Boarding_House_Finder/`** (repo root):
+1. **Start PostgreSQL + Adminer (DB Viewer)** in the background — from **`Boarding_House_Finder/`** (repo root):
    ```bash
-   docker compose up -d db
+   docker compose up -d
    ```
+   *(Both `db` and `adminer` run detached in the background — no extra terminal needed.)*
 2. **Start Spring Boot Backend** — use **either** method (both read your root `.env` automatically):
    * **Option A — IDE Run Button (Easiest):** Open `backend/src/main/java/com/boardingfinder/api/BoardingFinderApiApplication.java` in IntelliJ IDEA or VS Code, right-click `main()`, and click **Run** (or **Debug** for breakpoints).
    * **Option B — Terminal** (inside **`Boarding_House_Finder/backend/`**):
      ```bash
-     ./mvnw spring-boot:run      # Fedora / macOS / Git Bash
      mvnw.cmd spring-boot:run    # Windows PowerShell / CMD
+     ./mvnw spring-boot:run      # Git Bash / Linux / macOS
      ```
 3. **Start React Frontend** — inside **`Boarding_House_Finder/frontend/`**:
    ```bash
    npm run dev
    ```
-4. **Stop PostgreSQL** when finished — from **`Boarding_House_Finder/`**:
+4. **Stop PostgreSQL + Adminer** when finished — from **`Boarding_House_Finder/`** (or click **Stop (⏹)** in Docker Desktop):
    ```bash
    docker compose down
    ```
@@ -72,13 +76,13 @@ Best for full-stack development on **Windows** and **Fedora Linux**—fast Vite 
 ## Workflow 3: Manual / No-Docker Mode
 Best if a laptop cannot run Docker Desktop.
 
-1. Install **PostgreSQL 16** locally and create an empty database (e.g., `boarding_finder`), then update `DB_NAME`, `DB_USER`, and `DB_PASSWORD` in your root `.env` file to match your local PostgreSQL credentials. *(Spring Boot loads `.env` automatically.)*
+1. Install **PostgreSQL 16** locally (which includes the **pgAdmin 4** desktop GUI for viewing tables) and create an empty database (e.g., `boarding_finder`), then update `DB_NAME`, `DB_USER`, and `DB_PASSWORD` in your root `.env` file to match your local PostgreSQL credentials. *(Spring Boot loads `.env` automatically.)*
 2. **Start Spring Boot Backend** — use **either** method:
    * **Option A — IDE Run Button (Easiest):** Open `backend/src/main/java/com/boardingfinder/api/BoardingFinderApiApplication.java` in IntelliJ IDEA or VS Code, right-click `main()`, and click **Run** (or **Debug**).
    * **Option B — Terminal** (inside **`Boarding_House_Finder/backend/`**):
      ```bash
-     ./mvnw spring-boot:run      # Fedora / macOS / Git Bash
      mvnw.cmd spring-boot:run    # Windows PowerShell / CMD
+     ./mvnw spring-boot:run      # Git Bash / Linux / macOS
      ```
 3. **Start React Frontend** — inside **`Boarding_House_Finder/frontend/`**:
    ```bash
@@ -93,6 +97,7 @@ Best if a laptop cannot run Docker Desktop.
 * **Spring Boot API:** `http://localhost:8080/api/v1`
 * **Health Check:** `http://localhost:8080/api/v1/health`
 * **PostgreSQL:** `localhost:5432`
+* **Adminer (DB GUI — Workflows 1 & 2):** `http://localhost:8081` *(System: `PostgreSQL`, Server: `db`, Username: `boarding_user`, Password: `boarding_pass`, Database: `boarding_finder`)*
 
 ---
 
@@ -102,4 +107,4 @@ Best if a laptop cannot run Docker Desktop.
 * **Node / React:** `frontend/package-lock.json` is committed to Git. After `git pull`, run `npm install` inside **`Boarding_House_Finder/frontend/`** (Hybrid/Manual) or `docker compose --profile full up --build` from **`Boarding_House_Finder/`** (Full Docker).
 * **Automated Tests:** Run `./mvnw test` (`mvnw.cmd test` on Windows) inside **`Boarding_House_Finder/backend/`**—or click Run on tests in your IDE. Tests use **H2 in-memory** (`application-test.yml`), so they work identically across all 3 workflows and GitHub Actions CI without needing PostgreSQL running.
 * **Port Conflicts:** Never run local PostgreSQL and Docker PostgreSQL on port `5432` at the same time. Pick one DB source or change `DB_PORT` in `.env`.
-* **Line Endings (Windows vs. Fedora):** `.gitattributes` automatically enforces `LF` for `mvnw` / `*.sh` and `CRLF` for `*.cmd`.
+* **Line Endings:** `.gitattributes` automatically enforces `LF` for `mvnw` / `*.sh` and `CRLF` for `*.cmd`.
