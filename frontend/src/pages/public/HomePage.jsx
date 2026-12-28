@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getApiHealth } from '../../services/healthService'
+import { Link } from 'react-router-dom'
 
 export function HomePage() {
   const [apiStatus, setApiStatus] = useState('checking')
@@ -39,20 +40,6 @@ export function HomePage() {
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
             {/* Left Content */}
             <div className="lg:col-span-7">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs">
-                <span className="text-slate-200">Backend API:</span>
-                <span
-                  className={
-                    apiStatus === 'UP'
-                      ? 'font-semibold text-emerald-400'
-                      : apiStatus === 'checking'
-                        ? 'font-semibold text-amber-300'
-                        : 'font-semibold text-rose-400'
-                  }
-                >
-                  {apiStatus}
-                </span>
-              </div>
               <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
                 Find a boarding house near campus or work
               </h1>
