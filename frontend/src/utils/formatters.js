@@ -8,10 +8,16 @@ export function formatPrice(amount) {
   return `LKR ${Number(amount).toLocaleString('en-LK')}`
 }
 
+export function formatMonthlyRent(amount) {
+  const formatted = formatPrice(amount)
+  return formatted === 'N/A' ? 'Price unavailable' : `${formatted} / month`
+}
+
 export function buildImageUrl(imagePath) {
   if (!imagePath) return ''
   if (/^https?:\/\//i.test(imagePath)) return imagePath
   const normalized = imagePath.startsWith('/') ? imagePath : `/${imagePath}`
+  if (normalized.startsWith('/images/')) return normalized
   return `${API_ORIGIN}${normalized}`
 }
 

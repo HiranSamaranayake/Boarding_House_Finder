@@ -1,7 +1,14 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { BoardingHouseGrid } from '../../components/boarding/BoardingHouseGrid'
 import { SearchHero } from '../../components/boarding/SearchHero'
-import { BuildingIcon, CloseIcon, SlidersIcon } from '../../components/common/Icons'
+import {
+  BuildingIcon,
+  CloseIcon,
+  InfoIcon,
+  SlidersIcon,
+} from '../../components/common/Icons'
+import { TEMP_PREVIEW_LISTINGS } from '../../utils/tempPreviewListings'
 
 const UPCOMING_FILTERS = [
   'Location',
@@ -13,6 +20,8 @@ const UPCOMING_FILTERS = [
 
 export function FindBoardingHousesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  // Temporary local UI toggle state for Day 2 preview (replaced by backend API on Day 8)
+  const [favouriteIds, setFavouriteIds] = useState(() => new Set())
 
   const activeQuery = searchParams.get('q') || ''
   const activeLocation = searchParams.get('location') || ''
@@ -25,6 +34,31 @@ export function FindBoardingHousesPage() {
       document.title = previousTitle
     }
   }, [])
+
+  // Temporary Day 2 UI preview filtering (replaced by Spring Boot API query on Day 7)
+  const visibleListings = useMemo(() => {
+    const normalizedQuery = activeQuery.trim().toLowerCase()
+    const normalizedLocation = activeLocation.trim().toLowerCase()
+
+    return TEMP_PREVIEW_LISTINGS.filter((listing) => {
+      if (
+        listing.status !== 'APPROVED' ||
+        listing.availability !== 'AVAILABLE'
+      ) {
+        return false
+      }
+
+      const matchesQuery =
+        !normalizedQuery ||
+        listing.name.toLowerCase().includes(normalizedQuery)
+      const matchesLocation =
+        !normalizedLocation ||
+        listing.location.toLowerCase().includes(normalizedLocation) ||
+        listing.address.toLowerCase().includes(normalizedLocation)
+
+      return matchesQuery && matchesLocation
+    })
+  }, [activeQuery, activeLocation])
 
   const handleSearch = ({ query, location }) => {
     const nextParams = new URLSearchParams()
@@ -43,6 +77,18 @@ export function FindBoardingHousesPage() {
     setSearchParams({})
   }
 
+  const handleToggleFavourite = (listingId) => {
+    setFavouriteIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(listingId)) {
+        next.delete(listingId)
+      } else {
+        next.add(listingId)
+      }
+      return next
+    })
+  }
+
   return (
     <div className="min-h-full">
       <SearchHero
@@ -59,7 +105,7 @@ export function FindBoardingHousesPage() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
           <aside
             aria-label="Filters panel"
-            className="w-full shrink-0 lg:w-72"
+            className="w-full shrink-0 lg:sticky lg:top-24 lg:w-72"
           >
             <div className="rounded-2xl border border-surface-border bg-surface-card p-5 shadow-xs">
               <div className="flex items-center justify-between border-b border-surface-border pb-4">
@@ -75,8 +121,8 @@ export function FindBoardingHousesPage() {
               </div>
 
               <p className="mt-4 text-sm leading-relaxed text-text-secondary">
-                Refine your search using advanced filters once the filter
-                controls are added.
+                Refine results by location, price range, room type, facilities,
+                and availability once filter controls are added.
               </p>
 
               <ul className="mt-4 space-y-2.5 border-t border-surface-border pt-4">
@@ -97,7 +143,7 @@ export function FindBoardingHousesPage() {
           </aside>
 
           <div className="min-w-0 flex-1">
-            <div className="flex flex-col gap-3 border-b border-surface-border pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 border-b border-surface-border pb-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h2
                   id="results-section-heading"
@@ -106,11 +152,23 @@ export function FindBoardingHousesPage() {
                   Boarding Houses
                 </h2>
                 <p className="mt-0.5 text-sm text-text-secondary">
-                  {hasActiveSearch
-                    ? 'Showing current search criteria.'
-                    : 'Search by name, city, or area to discover available rooms.'}
+                  {visibleListings.length}{' '}
+                  {visibleListings.length === 1
+                    ? 'available boarding house'
+                    : 'available boarding houses'}
+                  {hasActiveSearch ? ' matching your search' : ''}
                 </p>
               </div>
+            </div>
+
+            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-blue-200/80 bg-brand-light/70 px-4 py-3 text-xs leading-relaxed text-brand-dark">
+              <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-primary" />
+              <p>
+                <span className="font-semibold">Demo UI preview:</span>{' '}
+                Displaying temporary fictional Sri Lankan listings to review the
+                card layout. Live PostgreSQL data via Spring Boot REST APIs
+                connects on Day 7.
+              </p>
             </div>
 
             {hasActiveSearch && (
@@ -151,18 +209,34 @@ export function FindBoardingHousesPage() {
               </div>
             )}
 
-            <div className="mt-6 rounded-2xl border border-dashed border-surface-border bg-surface-card px-6 py-16 text-center shadow-xs">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-light text-brand-primary">
-                <BuildingIcon className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 text-base font-semibold text-text-main">
-                Listing results layout ready
-              </h3>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
-                {hasActiveSearch
-                  ? 'Your search parameters are captured in the URL. Boarding house cards and live Spring Boot API results will populate here in the upcoming milestones.'
-                  : 'The Find Boarding Houses page structure is set up. Responsive listing cards will be added next, followed by advanced filters and live PostgreSQL API integration.'}
-              </p>
+            <div className="mt-6">
+              {visibleListings.length > 0 ? (
+                <BoardingHouseGrid
+                  listings={visibleListings}
+                  favouriteIds={favouriteIds}
+                  onToggleFavourite={handleToggleFavourite}
+                />
+              ) : (
+                <div className="rounded-2xl border border-dashed border-surface-border bg-surface-card px-6 py-16 text-center shadow-xs">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-light text-brand-primary">
+                    <BuildingIcon className="h-6 w-6" />
+                  </div>
+                  <h3 className="mt-4 text-base font-semibold text-text-main">
+                    No boarding houses found
+                  </h3>
+                  <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
+                    No available demo listings matched your current search. Try
+                    a different boarding house name or city.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={clearSearch}
+                    className="mt-5 inline-flex items-center rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark cursor-pointer"
+                  >
+                    Clear search
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
